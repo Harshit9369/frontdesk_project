@@ -11,7 +11,6 @@ An intelligent voice AI receptionist system built with LiveKit Agents, React, an
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Configuration](#configuration)
-- [Future Improvements](#future-improvements)
 
 
 ## Overview
