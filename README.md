@@ -11,13 +11,6 @@ An intelligent voice AI receptionist system built with LiveKit Agents, React, an
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Configuration](#configuration)
-- [Running the Application](#running-the-application)
-- [System Components](#system-components)
-- [Database Schema](#database-schema)
-- [Knowledge Base System](#knowledge-base-system)
-- [Escalation Flow](#escalation-flow)
-- [Testing the System](#testing-the-system)
-- [Scalability Considerations](#scalability-considerations)
 - [Future Improvements](#future-improvements)
 
 
@@ -86,7 +79,59 @@ The system demonstrates:
 - **Polling mechanism** for supervisor responses  
 - **Automatic notification delivery** once resolved  
 - **Natural message formatting** for professional tone  
-- **Delivery status tracking** for reliability  
+- **Delivery status tracking** for reliability
+
+
+## Design Decisions
+
+### 1. **Semantic vs Keyword Search**
+
+**Semantic Search Benefits:**
+- Handles paraphrased questions (e.g., "booking appointment" matches "how to reserve")
+- Similarity scoring provides confidence metrics
+- Better for natural language variations
+
+**Keyword Search Benefits:**
+- Faster for exact matches
+- Works without embeddings
+
+**Decision:** Primary semantic with keyword fallback for robustness.
+
+### 2. **SQLite for Persistence**
+
+**Why SQLite:**
+- Zero configuration - file-based
+- ACID transactions for data safety
+- Good for <1M rows (suitable for small salon operations)
+- Easy backups (just copy file)
+
+**Consider PostgreSQL for:** Large scale, multi-user, real-time sync
+
+### 3. **Single Request ↔ Multiple Escalations**
+
+**Decision:** One customer query = One escalation request
+
+If customer asks multiple questions in one session:
+- Each new unknown question → New escalation
+- Supervisor can batch-answer related questions
+- Prevents duplicate answers for same question
+
+### 4. **Polling vs WebSocket for Follow-ups**
+
+**Current:** HTTP polling (5-second interval)
+
+**Why Polling:**
+- Simple to implement
+- No persistent connection overhead
+- Works with stateless architecture
+
+**Why WebSocket would be better:**
+- Real-time updates (vs 5-sec delay)
+- Lower server load
+- Better for active supervision
+
+**Future:** Consider Socket.IO upgrade
+
 
 ## Prerequisites
 
